@@ -66,3 +66,29 @@ vcpkg_installed/
 # test output & cache
 Testing/
 .cache/
+
+# Keil uVision build output & intermediate files
+Objects/
+Listings/
+*.axf
+*.hex
+*.bin
+*.elf
+*.map
+*.lnp
+*.crf
+*.dep
+*.htm
+*.build_log.htm
+
+# Keil user-specific IDE settings & debug files
+*.uvgui.*
+*.uvopt
+*.uvoptx
+*.scvd
+
+# Keil: more user/IDE files and per-target output folder
+*.uvguix.*
+MDK-ARM/Engine_Sim/
+*.lst
+*.sct
