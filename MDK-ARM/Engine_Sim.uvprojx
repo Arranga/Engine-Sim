@@ -341,7 +341,7 @@
               <MiscControls></MiscControls>
               <Define>USE_HAL_DRIVER,STM32F407xx</Define>
               <Undefine></Undefine>
-              <IncludePath>../Core/Inc;../Drivers/STM32F4xx_HAL_Driver/Inc;../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy;../Drivers/CMSIS/Device/ST/STM32F4xx/Include;../App;../Hardware</IncludePath>
+              <IncludePath>../Core/Inc;../Drivers/STM32F4xx_HAL_Driver/Inc;../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy;../Drivers/CMSIS/Device/ST/STM32F4xx/Include;../App;../Hardware;..\Drivers\BSP\STM32F4-Discovery</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -498,7 +498,12 @@
             <File>
               <FileName>audio_out.c</FileName>
               <FileType>1</FileType>
-              <FilePath>../Hardware/audio_out.c</FilePath>
+              <FilePath>..\Hardware\audio_out.c</FilePath>
+            </File>
+            <File>
+              <FileName>pdm_stub.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\pdm_stub.c</FilePath>
             </File>
           </Files>
         </Group>
@@ -614,6 +619,31 @@
               <FileName>system_stm32f4xx.c</FileName>
               <FileType>1</FileType>
               <FilePath>../Core/Src/system_stm32f4xx.c</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>BSP</GroupName>
+          <Files>
+            <File>
+              <FileName>stm32f4_discovery.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Drivers\BSP\STM32F4-Discovery\stm32f4_discovery.c</FilePath>
+            </File>
+            <File>
+              <FileName>stm32f4_discovery_audio.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Drivers\BSP\STM32F4-Discovery\stm32f4_discovery_audio.c</FilePath>
+            </File>
+            <File>
+              <FileName>cs43l22.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Drivers\BSP\Components\cs43l22\cs43l22.c</FilePath>
+            </File>
+            <File>
+              <FileName>stm32f4_discovery_audio.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\Drivers\BSP\STM32F4-Discovery\stm32f4_discovery_audio.h</FilePath>
             </File>
           </Files>
         </Group>
@@ -743,5 +773,14 @@
       </file>
     </files>
   </RTE>
+
+  <LayerInfo>
+    <Layers>
+      <Layer>
+        <LayName>Engine_Sim</LayName>
+        <LayPrjMark>1</LayPrjMark>
+      </Layer>
+    </Layers>
+  </LayerInfo>
 
 </Project>

@@ -31,7 +31,11 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-
+extern I2S_HandleTypeDef hAudioOutI2s;
+void DMA1_Stream7_IRQHandler(void)
+{
+    HAL_DMA_IRQHandler(hAudioOutI2s.hdmatx);
+}
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/

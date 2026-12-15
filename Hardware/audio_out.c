@@ -3,31 +3,50 @@
 #if ENABLE_AUDIO
 
 #include "audio_out.h"
+#include "main.h"
 #include "stm32f4_discovery_audio.h"    /* ST BSP: Drivers/BSP/STM32F4-Discovery (+ Components/cs43l22) */
 
 /*
  * This wraps ST's Discovery BSP, which sets up I2C1 (codec control), I2S3 (data),
- * the I2S PLL and the DMA stream. Add these from STM32CubeF4 to your project:
- *   Drivers/BSP/STM32F4-Discovery/stm32f4_discovery_audio.c
- *   Drivers/BSP/STM32F4-Discovery/stm32f4_discovery.c
- *   Drivers/BSP/Components/cs43l22/cs43l22.c
- * (see FIRST_RUN.md, "Turning audio on")
+ * the I2S PLL and the DMA stream. See FIRST_RUN.md, "Turning audio on", for the
+ * files to add from STM32CubeF4.
  *
- * VERIFY against YOUR BSP version before trusting it:
- *   - the units of the `Size` argument of BSP_AUDIO_OUT_Play (bytes vs 16-bit words)
- *   - that the DMA stream is circular, and that its IRQ handler is wired up
- *     (add it to stm32f4xx_it.c if the BSP header says to)
- *   - the callback names below
+ * Facts about the BSP that this file depends on (from its source):
+ *   - BSP_AUDIO_OUT_Play(buf, Size): Size is in BYTES.
+ *   - The BSP sets the TX DMA up as DMA_NORMAL (play once and stop). We want a
+ *     ring buffer that never stops, so audio_out_start() switches it to circular
+ *     before starting. Without that you hear one 10 ms burst and then silence.
+ *   - HAL_I2S_TxHalfCpltCallback / HAL_I2S_TxCpltCallback (defined in the BSP)
+ *     call the BSP_AUDIO_OUT_*_CallBack functions below.
+ *   - The DMA stream's interrupt handler is NOT in the BSP: you add it to
+ *     stm32f4xx_it.c (see FIRST_RUN.md).
  */
+
+#define AUDIO_VOLUME    60U     /* 0..100. Start low: headphones can be loud.  */
+
+extern I2S_HandleTypeDef hAudioOutI2s;      /* global, defined in stm32f4_discovery_audio.c */
 
 static volatile uint32_t s_dmaErrors;
 
 int audio_out_start(int16_t *buf, uint32_t frames)
 {
-    if (BSP_AUDIO_OUT_Init(OUTPUT_DEVICE_HEADPHONE, 70U, AUDIO_SAMPLE_RATE) != 0) {
+    if (BSP_AUDIO_OUT_Init(OUTPUT_DEVICE_HEADPHONE, AUDIO_VOLUME, AUDIO_SAMPLE_RATE) != 0) {
         return -1;
     }
-    /* frames x 2 channels x 2 bytes. TODO: confirm units (see above). */
+
+    /* 1. Make the DMA circular. The HAL's I2S "transfer complete" handler looks at
+     *    Init.Mode, so change the field AND re-run HAL_DMA_Init to program the hardware. */
+    hAudioOutI2s.hdmatx->Init.Mode = DMA_CIRCULAR;
+    if (HAL_DMA_Init(hAudioOutI2s.hdmatx) != HAL_OK) {
+        return -1;
+    }
+
+    /* 2. CubeMX's HAL_I2S_MspInit also enabled the SPI3 interrupt, but its handler in
+     *    stm32f4xx_it.c serves CubeMX's own (unused) handle, so it could never clear an
+     *    I2S error flag and would hang the CPU. Audio uses the DMA interrupt instead. */
+    HAL_NVIC_DisableIRQ(SPI3_IRQn);
+
+    /* frames x 2 channels x 2 bytes */
     if (BSP_AUDIO_OUT_Play((uint16_t *)buf, frames * 2U * (uint32_t)sizeof(int16_t)) != 0) {
         return -1;
     }

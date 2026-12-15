@@ -12,7 +12,7 @@
 /* 0 = no audio (first bring-up: LEDs + tilt + button only).
  * 1 = enable the audio task. Needs the ST audio BSP files in the project
  *     (see FIRST_RUN.md, "Turning audio on"). */
-#define ENABLE_AUDIO            0
+#define ENABLE_AUDIO            1
 
 /* 0 = shift lights (the real thing).
  * 1 = tilt/button debug view for bring-up:
